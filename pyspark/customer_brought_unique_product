@@ -1,0 +1,21 @@
+from pyspark.sql import SparkSession
+from pyspark.sql.functions import countDistinct,col
+spark = SparkSession.builder.appName('customer_with_3_different_products').getOrCreate()
+columns=['order_id', 'customer_id','customer_name','product']
+data=[
+    ( 1, 101, 'Amit', 'Mobile' ),
+    ( 2, 101, 'Amit', 'Laptop' ),
+    ( 3, 101, 'Amit', 'Earbuds' ),
+    ( 4, 101, 'Amit', 'Smartwatch' ),
+    ( 5, 102, 'Priya', 'Mobile' ),
+    ( 6, 102, 'Priya', 'Laptop' ),
+    ( 7, 103, 'Rahul', 'Mobile' ),
+    ( 8, 103, 'Rahul', 'TV' ),
+    ( 9, 103, 'Rahul', 'Laptop' ),
+    ( 10, 103, 'Rahul', 'Tablet' )
+    ]
+df=spark.createDataFrame(data,columns)
+df.show()
+df.groupBy(['customer_id','customer_name'])\
+.agg(countDistinct('product').alias('unique_product_brought'))\
+.filter(col('unique_product_brought')>2).show()
